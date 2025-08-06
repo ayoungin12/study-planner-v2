@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import { timeOptions } from '../data';
+
 
 function DateTimeSetup({ selectedGoal, onBack, onTimeSetup }) {
-  const [selectedHours, setSelectedHours] = useState(0);
   
   // Initialize dates - start date as today, end date as 30 days from now
   const today = new Date();
@@ -12,9 +11,7 @@ function DateTimeSetup({ selectedGoal, onBack, onTimeSetup }) {
   const [startDate, setStartDate] = useState(today.toISOString().split('T')[0]);
   const [endDate, setEndDate] = useState(futureDate.toISOString().split('T')[0]);
 
-  const handleTimeSelect = (hours) => {
-    setSelectedHours(hours);
-  };
+
 
   const handleStartDateChange = (e) => {
     const newStartDate = e.target.value;
@@ -37,9 +34,7 @@ function DateTimeSetup({ selectedGoal, onBack, onTimeSetup }) {
   };
 
   const handleSeeMyPlan = () => {
-    if (selectedHours > 0) {
-      onTimeSetup(selectedHours, endDate);
-    }
+    onTimeSetup(startDate, endDate);
   };
 
   const formatDisplayDate = (dateString) => {
@@ -92,27 +87,13 @@ function DateTimeSetup({ selectedGoal, onBack, onTimeSetup }) {
           </div>
         </div>
         
-        <div className="time-dedication-section">
-          <h3>Daily I will dedicate</h3>
-          <div className="time-options">
-            {timeOptions.map((option, index) => (
-              <div 
-                key={index}
-                className={`time-option ${selectedHours === option.value ? 'selected' : ''}`}
-                onClick={() => handleTimeSelect(option.value)}
-              >
-                {option.label}
-              </div>
-            ))}
-          </div>
-        </div>
+
         
         <button 
-          className={`see-plan-button ${selectedHours > 0 ? 'active' : 'inactive'}`}
+          className="see-plan-button active"
           onClick={handleSeeMyPlan}
-          disabled={selectedHours === 0}
         >
-          See my plan →
+          Continue →
         </button>
       </div>
     </div>

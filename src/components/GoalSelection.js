@@ -2,15 +2,33 @@ import React, { useState } from 'react';
 import { goalOptions } from '../data';
 
 function GoalSelection({ onGoalSelect }) {
-  const [selectedGoal, setSelectedGoal] = useState('');
+  const [customGoal, setCustomGoal] = useState('');
+  const [selectedPresetGoal, setSelectedPresetGoal] = useState('');
 
-  const handleGoalChange = (goal) => {
-    setSelectedGoal(goal);
+  const handleCustomGoalChange = (e) => {
+    setCustomGoal(e.target.value);
+    setSelectedPresetGoal(''); // Clear preset selection when typing custom goal
+  };
+
+  const handlePresetGoalSelect = (goal) => {
+    if (selectedPresetGoal === goal) {
+      // If clicking the same goal, deselect it
+      setSelectedPresetGoal('');
+    } else {
+      // If clicking a different goal, select it
+      setSelectedPresetGoal(goal);
+      setCustomGoal(''); // Clear custom input when selecting preset
+    }
+  };
+
+  const getCurrentGoal = () => {
+    return customGoal.trim() || selectedPresetGoal;
   };
 
   const handleContinue = () => {
-    if (selectedGoal) {
-      onGoalSelect(selectedGoal);
+    const goal = getCurrentGoal();
+    if (goal) {
+      onGoalSelect(goal);
     }
   };
 
@@ -21,28 +39,35 @@ function GoalSelection({ onGoalSelect }) {
       </div>
       
       <div className="screen-content">
-        <h1>Pick What You'd Like to Work On</h1>
-        <p className="subtitle">Goals help you stay focused. Pick one to begin</p>
+        <h1>Set a goal</h1>
         
-        <div className="goal-options">
-          {goalOptions.map((goal, index) => (
-            <div 
-              key={index}
-              className={`goal-option ${selectedGoal === goal ? 'selected' : ''}`}
-              onClick={() => handleGoalChange(goal)}
+        <div className="goal-input-section">
+          <input
+            type="text"
+            className="goal-input"
+            placeholder="What would you like to work on?"
+            value={customGoal}
+            onChange={handleCustomGoalChange}
+            autoFocus
+          />
+        </div>
+        
+        <div className="example-goals-section">
+          <p className="example-label">Examples:</p>
+          <div className="example-goals">
+            <button
+              className={`example-goal-pill ${selectedPresetGoal === 'Write a paper' ? 'selected' : ''}`}
+              onClick={() => handlePresetGoalSelect('Write a paper')}
             >
-              <span className="goal-text">{goal}</span>
-              <div className="radio-button">
-                {selectedGoal === goal && <div className="radio-checked">✓</div>}
-              </div>
-            </div>
-          ))}
+              Write a paper
+            </button>
+          </div>
         </div>
         
         <button 
-          className={`continue-button ${selectedGoal ? 'active' : 'inactive'}`}
+          className={`continue-button ${getCurrentGoal() ? 'active' : 'inactive'}`}
           onClick={handleContinue}
-          disabled={!selectedGoal}
+          disabled={!getCurrentGoal()}
         >
           Continue →
         </button>

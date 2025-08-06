@@ -8,6 +8,7 @@ import TaskList from './components/TaskList';
 function App() {
   const [currentScreen, setCurrentScreen] = useState('goal-selection');
   const [selectedGoal, setSelectedGoal] = useState('');
+  const [startDate, setStartDate] = useState('');
   const [selectedHours, setSelectedHours] = useState(0);
   const [targetDate, setTargetDate] = useState('');
   const [finalizedTasks, setFinalizedTasks] = useState([]);
@@ -21,10 +22,44 @@ function App() {
     navigateToScreen('date-time-setup');
   };
 
-  const handleTimeSetup = (hours, date) => {
-    setSelectedHours(hours);
-    setTargetDate(date);
-    navigateToScreen('plan-summary');
+  const handleTimeSetup = (startDate, endDate) => {
+    setStartDate(startDate);
+    setTargetDate(endDate);
+    // Create initial task list with only "submit paper" on end date
+    const submitPaperTask = {
+      id: 1,
+      title: "Submit paper",
+      description: "Final submission of your work",
+      date: new Date(endDate).toLocaleDateString('en-US', { 
+        day: 'numeric', 
+        month: 'short', 
+        year: 'numeric' 
+      }),
+      duration: "1 hrs",
+      isSubmission: true
+    };
+    setFinalizedTasks([submitPaperTask]);
+    setCurrentScreen('task-list');
+  };
+
+  const handleDateChange = (newStartDate, newEndDate) => {
+    setStartDate(newStartDate);
+    setTargetDate(newEndDate);
+    
+    // Update submit paper task with new end date
+    const submitPaperTask = {
+      id: 1,
+      title: "Submit paper",
+      description: "Final submission of your work",
+      date: new Date(newEndDate).toLocaleDateString('en-US', { 
+        day: 'numeric', 
+        month: 'short', 
+        year: 'numeric' 
+      }),
+      duration: "1 hrs",
+      isSubmission: true
+    };
+    setFinalizedTasks([submitPaperTask]);
   };
 
   const handleGoalUpdate = (newGoal) => {
@@ -42,7 +77,7 @@ function App() {
     } else if (currentScreen === 'plan-summary') {
       navigateToScreen('date-time-setup');
     } else if (currentScreen === 'task-list') {
-      navigateToScreen('plan-summary');
+      navigateToScreen('date-time-setup');
     }
   };
 
@@ -79,7 +114,10 @@ function App() {
             <DateTimeSetup 
               selectedGoal={selectedGoal}
               onBack={handleBack}
-              onTimeSetup={handleTimeSetup}
+              onTimeSetup={(start, end) => {
+                setStartDate(start);
+                handleTimeSetup(start, end);
+              }}
             />
           )}
           
@@ -98,7 +136,10 @@ function App() {
             <TaskList
               tasks={finalizedTasks}
               selectedGoal={selectedGoal}
+              startDate={startDate}
+              endDate={targetDate}
               onBack={handleBack}
+              onDateChange={handleDateChange}
             />
           )}
         </main>
